@@ -1,0 +1,153 @@
+-- LwoLwoBot V1 - Reusable Library Format
+-- Usage: local Library = loadstring(game:HttpGet("your-link"))()
+
+return (function()
+    local Library = {}
+    Library.Flags = {}
+    Library.Toggles = {}
+    Library.CurrentTab = nil
+    Library.Open = true
+
+    local Players = game:GetService("Players")
+    local UserInputService = game:GetService("UserInputService")
+    local TweenService = game:GetService("TweenService")
+
+    local player = Players.LocalPlayer
+    local gui = player:WaitForChild("PlayerGui")
+
+    -- ╔══════════════════════════════════════════════════════════════╗
+    -- ║                     SCREEN GUI & MAIN FRAME                  ║
+    -- ╚══════════════════════════════════════════════════════════════╝
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "LwoLwoBotV1"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = gui
+
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Size = UDim2.new(0, 340, 0, 340)
+    MainFrame.Position = UDim2.new(0.5, -170, 0.5, -170)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.ClipsDescendants = true
+    MainFrame.Parent = ScreenGui
+
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 10)
+    UICorner.Parent = MainFrame
+
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Color3.fromRGB(140, 80, 255)
+    UIStroke.Thickness = 1.4
+    UIStroke.Transparency = 0.4
+    UIStroke.Parent = MainFrame
+
+    -- Centered top title
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, -40, 0, 40)
+    Title.Position = UDim2.new(0, 20, 0, 8)
+    Title.BackgroundTransparency = 1
+    Title.Text = "LwoLwoBot V1"
+    Title.TextColor3 = Color3.fromRGB(235, 235, 235)
+    Title.TextSize = 18
+    Title.Font = Enum.Font.GothamBold
+    Title.TextXAlignment = Enum.TextXAlignment.Center
+    Title.TextYAlignment = Enum.TextYAlignment.Center
+    Title.Parent = MainFrame
+
+    -- Dragging logic
+    local dragging, dragInput, dragStart, startPos
+
+    MainFrame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            local posY = input.Position.Y - MainFrame.AbsolutePosition.Y
+            if posY <= 50 then
+                dragging = true
+                dragStart = input.Position
+                startPos = MainFrame.Position
+                
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        dragging = false
+                    end
+                end)
+            end
+        end
+    end)
+
+    MainFrame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+
+    -- ╔══════════════════════════════════════════════════════════════╗
+    -- ║                        TABS & CONTENT                        ║
+    -- ╚══════════════════════════════════════════════════════════════╝
+
+    local TabHolder = Instance.new("ScrollingFrame")
+    TabHolder.Size = UDim2.new(0, 110, 1, -58)
+    TabHolder.Position = UDim2.new(0, 0, 0, 58)
+    TabHolder.BackgroundTransparency = 1
+    TabHolder.ScrollBarThickness = 2
+    TabHolder.CanvasSize = UDim2.new(0,0,0,0)
+    TabHolder.Parent = MainFrame
+
+    local TabLayout = Instance.new("UIListLayout")
+    TabLayout.Padding = UDim.new(0, 5)
+    TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    TabLayout.Parent = TabHolder
+
+    local ContentArea = Instance.new("Frame")
+    ContentArea.Size = UDim2.new(1, -120, 1, -68)
+    ContentArea.Position = UDim2.new(0, 110, 0, 58)
+    ContentArea.BackgroundTransparency = 1
+    ContentArea.Parent = MainFrame
+
+    function Library:CreateTab(name)
+        -- (your full CreateTab function code goes here - same as before)
+        -- ... paste the whole function ...
+        -- including the tab:CreateToggle and tab:CreateButton methods
+    end
+
+    -- Mobile toggle button
+    local MobileToggleButton = Instance.new("ImageButton")
+    MobileToggleButton.Size = UDim2.new(0, 48, 0, 48)
+    MobileToggleButton.Position = UDim2.new(1, -65, 1, -65)
+    MobileToggleButton.BackgroundColor3 = Color3.fromRGB(140, 80, 255)
+    MobileToggleButton.BackgroundTransparency = 0.25
+    MobileToggleButton.Image = "rbxassetid://7072718362"
+    MobileToggleButton.ImageTransparency = 0.05
+    MobileToggleButton.Visible = game:GetService("UserInputService").TouchEnabled
+    MobileToggleButton.ZIndex = 10
+    MobileToggleButton.Parent = ScreenGui
+
+    local MobileCorner = Instance.new("UICorner")
+    MobileCorner.CornerRadius = UDim.new(1, 0)
+    MobileCorner.Parent = MobileToggleButton
+
+    MobileToggleButton.Activated:Connect(function()
+        Library.Open = not Library.Open
+        MainFrame.Visible = Library.Open
+    end)
+
+    -- PC toggle
+    game:GetService("UserInputService").InputBegan:Connect(function(input, gpe)
+        if gpe then return end
+        if input.KeyCode == Enum.KeyCode.RightControl then
+            Library.Open = not Library.Open
+            MainFrame.Visible = Library.Open
+        end
+    end)
+
+    MainFrame.Visible = true
+
+    return Library
+end)()
